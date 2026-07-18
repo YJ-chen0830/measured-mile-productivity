@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生產力損失分析 | Measured Mile Method</title>
+<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=3" defer></script>
+<style>
+  :root{--navy:#0b1f3a;--navy2:#13284a;--gold:#c9a14a;--gold2:#e0bf6e;--bg:#f5f3ee;--ink:#1c2530;--line:#d8d2c2;--ok:#1a7d3a;--ng:#c0392b;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans TC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#f5f3ee;padding:28px 32px;}
+  header h1{margin:0;font-size:22px;}
+  header span{color:var(--gold2);font-size:13px;display:block;margin-top:4px;}
+  main{max-width:1060px;margin:0 auto;padding:28px 20px 60px;}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:24px;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .card h2{font-size:14.5px;margin:0 0 18px;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--gold);padding-bottom:10px;}
+  label{display:block;font-size:12px;color:#666;margin:10px 0 4px;font-weight:500;}
+  input{width:100%;padding:8px 11px;border:1.5px solid var(--line);border-radius:7px;font-size:13.5px;background:#fafaf8;}
+  input:focus{outline:none;border-color:var(--gold);}
+  .sec{font-size:12px;font-weight:700;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(--gold);padding-left:9px;letter-spacing:.04em;text-transform:uppercase;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .unit-row{display:grid;grid-template-columns:1fr 110px;gap:10px;}
+  .note{font-size:11.5px;color:#666;margin-top:12px;line-height:1.75;background:#f9f7f2;border-radius:6px;padding:9px 12px;}
+  .warn{margin-top:14px;padding:11px 13px;border-radius:8px;background:#fff6e0;border:1px solid #e8d3a1;color:#775600;font-size:12.5px;line-height:1.7;}
+  button.calc-btn{margin-top:16px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.calc-btn:hover{background:var(--navy2);}
+  button.pro-btn{margin-top:12px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--gold);color:var(--navy);font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.pro-btn:hover{filter:brightness(1.08);}
+  table{width:100%;border-collapse:collapse;margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  th{background:var(--navy);color:#f5f3ee;font-weight:600;font-size:12px;padding:9px 10px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  td{padding:9px 10px;font-size:13px;border-bottom:1px solid var(--line);}
+  tr:nth-child(even) td{background:#f9f7f3;}
+  td:last-child{text-align:right;font-weight:700;}
+  .ok{color:var(--ok);font-weight:700;}
+  .ng{color:var(--ng);font-weight:700;}
+  details.proc{margin-top:16px;border:1px solid var(--line);border-radius:8px;background:#fafaf8;overflow:hidden;}
+  details.proc summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13px;color:var(--navy);user-select:none;list-style:none;display:flex;align-items:center;gap:6px;}
+  details.proc summary::before{content:"▶";font-size:10px;transition:transform .2s;}
+  details[open].proc summary::before{transform:rotate(90deg);}
+  details.proc pre{margin:0;padding:12px 16px 16px;font-family:"Courier New",monospace;font-size:11.5px;line-height:1.9;white-space:pre-wrap;color:#2c3e50;border-top:1px solid var(--line);}
+  .proj-section{background:#fff;border:1px solid var(--gold);border-radius:10px;padding:18px 22px;margin-bottom:20px;}
+  .proj-section h3{margin:0 0 12px;color:var(--navy);font-size:14px;font-weight:700;}
+  .proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:600px){.proj-grid{grid-template-columns:1fr;}}
+  .mob-tabs{display:none;}
+  @media screen and (max-width:767px){
+    .mob-tabs{display:flex;background:var(--bg);border-bottom:2px solid var(--line);margin:0 -20px 0;padding:0 20px;}
+    .mob-tab{flex:1;padding:11px 4px;text-align:center;font-size:13.5px;font-weight:700;color:#888;cursor:pointer;background:transparent;border:none;border-bottom:3px solid transparent;}
+    .mob-tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+    .grid{display:block;}
+    .grid>.card{display:none;}
+    .grid>.card.mob-active{display:block;}
+  }
+  @media print{
+    header,.no-print{display:none!important;}
+    body{background:#fff;margin:0;font-size:9pt;line-height:1.5;color:#111;}
+    main{padding:0;max-width:100%!important;}
+    .grid{grid-template-columns:1fr!important;gap:10pt!important;}
+    .card{box-shadow:none!important;border:1px solid #ccc!important;border-radius:4pt!important;padding:10pt 12pt!important;break-inside:avoid;}
+    .card h2{font-size:10.5pt!important;padding-bottom:6pt!important;margin-bottom:9pt!important;}
+    label{font-size:8pt!important;margin:6pt 0 2pt!important;}
+    .sec{font-size:8pt!important;margin:10pt 0 4pt!important;}
+    .note,.warn{font-size:7.5pt!important;padding:6pt 9pt!important;}
+    table{border:1px solid #bbb!important;border-radius:0!important;margin-top:6pt!important;}
+    th{font-size:8pt!important;padding:5pt 7pt!important;background:#0b1f3a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    td{font-size:8.5pt!important;padding:5pt 7pt!important;}
+    tr:nth-child(even) td{background:#f5f5f5!important;}
+    details.proc{display:block!important;margin-top:10pt!important;border:1pt solid #0b1f3a!important;border-radius:4pt!important;break-inside:avoid;background:#f9f9f6!important;}
+    details.proc>summary{display:none!important;}
+    details.proc::before{content:"📋  計算過程（供第三方檢核）";display:block;font-weight:700;font-size:8pt;color:#0b1f3a;padding:6pt 10pt 4pt;border-bottom:1px solid #ccc;letter-spacing:.04em;}
+    details.proc>pre{font-size:7pt!important;line-height:1.65!important;white-space:pre-wrap!important;padding:6pt 10pt 10pt!important;color:#1a1a1a!important;font-family:"Courier New",monospace!important;}
+    .proj-section{border:1.5pt solid #0b1f3a!important;border-radius:4pt!important;}
+    button.pro-btn,button.calc-btn{display:none!important;}
+    @page{margin:15mm 12mm;size:A4;}
+  }
+</style>
+</head>
+<body data-tool="mml">
+<header>
+  <a href="https://yj-chen0830.github.io/engineering-hub/" style="color:var(--gold2);font-size:12.5px;text-decoration:none;display:inline-block;margin-bottom:8px;">← 返回工程計算中心</a>
+  <h1>📉 生產力損失分析（Measured Mile法）</h1>
+  <span>AACE International RP 25R-03 認可方法 · 工程干擾索賠 · 生產力基準對比分析</span>
+</header>
+<main>
+
+<div class="proj-section no-print" id="projSection">
+  <h3>📁 專案資訊（列印時帶入計算書封面）</h3>
+  <div class="proj-grid">
+    <div><label>工程名稱</label><input id="pj-name" placeholder="○○工程"></div>
+    <div><label>工程地點</label><input id="pj-loc" placeholder="○○市○○區"></div>
+    <div><label>承造廠商</label><input id="pj-contractor" placeholder="○○營造股份有限公司"></div>
+    <div><label>文件編號</label><input id="pj-docno" placeholder="MML-CAL-001"></div>
+    <div><label>計算者</label><input id="pj-calc" placeholder="姓名"></div>
+    <div><label>審核者</label><input id="pj-review" placeholder="姓名"></div>
+    <div><label>計算日期</label><input id="pj-date" type="date"></div>
+  </div>
+</div>
+
+<div class="mob-tabs">
+  <button class="mob-tab active" onclick="switchMobTab('mml-in',this)">📋 輸入參數</button>
+  <button class="mob-tab" id="mobTab-mml-r" onclick="switchMobTab('mml-r',this)">📊 分析結果</button>
+</div>
+
+<div class="grid">
+  <div class="card mob-active" data-tab="mml-in">
+    <h2>Measured Mile 輸入資料</h2>
+
+    <div class="sec">未受干擾期間（Measured Mile）</div>
+    <div class="unit-row">
+      <div><label>完成數量 Q1</label><input id="mml-q1" type="number" value="4500" step="0.01" min="0"></div>
+      <div><label>數量單位</label><input id="mml-unit" value="m³"></div>
+    </div>
+    <label>投入總工時 MH1（人工工時）</label>
+    <input id="mml-mh1" type="number" value="3000" step="0.01" min="0">
+
+    <div class="sec">受干擾期間</div>
+    <label>完成數量 Q2</label>
+    <input id="mml-q2" type="number" value="3200" step="0.01" min="0">
+    <label>投入總工時 MH2（人工工時）</label>
+    <input id="mml-mh2" type="number" value="3400" step="0.01" min="0">
+
+    <div class="sec">成本資料</div>
+    <label>平均工資率 Rate（元/工時）</label>
+    <input id="mml-rate" type="number" value="450" step="0.01" min="0">
+
+    <button class="calc-btn" onclick="calcMML()">計算生產力損失</button>
+
+    <div class="note">本工具依 Measured Mile Method 比較未受干擾期間與受干擾期間之勞務生產力差異，以估算可歸責於工程干擾事件之超額工時與對應成本。適用於工項、施工方法、工作範圍及現場條件具可比性之情況，常用於工程索賠、工期延長與損害額量化。</div>
+  </div>
+
+  <div class="card" data-tab="mml-r">
+    <h2>生產力損失分析結果</h2>
+    <div id="mml-result"><p style="color:#888">尚未計算</p></div>
+    <details class="proc" id="mml-proc" style="display:none">
+      <summary>📋 計算過程（供第三方檢核）</summary>
+      <pre id="mml-proc-text"></pre>
+    </details>
+    <button class="pro-btn no-print" onclick="openPro()">📄 產出計算書 PDF</button>
+  </div>
+</div>
+
+</main>
+<script>
+function switchMobTab(name,btn){
+  btn.parentElement.querySelectorAll('.mob-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  btn.parentElement.nextElementSibling.querySelectorAll('.card').forEach(function(c){
+    c.classList.toggle('mob-active',c.dataset.tab===name);
+  });
+}
+function openPro(){ JRH.checkEmail(function(){ jrhPrint('生產力損失分析計算書'); }); }
+function v(id){ return parseFloat(document.getElementById(id).value) || 0; }
+function s(id){ return document.getElementById(id).value.trim(); }
+function f2(x){ return x.toFixed(2); }
+function f3(x){ return x.toFixed(3); }
+
+function calcMML(){
+  var q1=v('mml-q1'), mh1=v('mml-mh1'), q2=v('mml-q2'), mh2=v('mml-mh2'), rate=v('mml-rate');
+  var unit=s('mml-unit') || '單位';
+  var result=document.getElementById('mml-result');
+  var proc=document.getElementById('mml-proc');
+  var procText=document.getElementById('mml-proc-text');
+
+  if(q1<=0 || mh1<=0 || q2<=0 || mh2<=0){
+    result.innerHTML='<div class="warn">請確認 Q1、MH1、Q2、MH2 均大於 0，Measured Mile 分析方可成立。</div>';
+    proc.style.display='none';
+    return;
+  }
+
+  var prodBaseline=q1/mh1;
+  var prodImpacted=q2/mh2;
+  var lossPct=(prodBaseline-prodImpacted)/prodBaseline*100;
+  var mhTheoretical=q2/prodBaseline;
+  var mhLost=mh2-mhTheoretical;
+  var costLost=mhLost*rate;
+  var noLoss=lossPct<0;
+
+  var summary=noLoss
+    ? '<div class="warn"><strong>判定：</strong>受干擾期間實際生產力高於基準生產力，計算結果顯示無生產力損失，本方法不適用作為求償基礎。</div>'
+    : '<div class="warn"><strong>判定：</strong>受干擾期間生產力低於基準生產力，可進一步就可歸責干擾事由、可比性及因果關係提出索賠分析。</div>';
+
+  result.innerHTML=
+    '<table><tr><th>分析項目</th><th>結果</th></tr>'+
+    '<tr><td>未受干擾基準生產力 Prod_baseline</td><td>'+f3(prodBaseline)+' '+unit+'/工時</td></tr>'+
+    '<tr><td>受干擾實際生產力 Prod_impacted</td><td>'+f3(prodImpacted)+' '+unit+'/工時</td></tr>'+
+    '<tr><td>生產力損失率 Loss_pct</td><td>'+(lossPct>=0?f2(lossPct):f2(lossPct))+' % '+(noLoss?'<span class="ng">無損失</span>':'<span class="ok">有損失</span>')+'</td></tr>'+
+    '<tr><td>理論工時 MH_theoretical</td><td>'+f2(mhTheoretical)+' 工時</td></tr>'+
+    '<tr><td>損失工時 MH_lost</td><td>'+f2(mhLost)+' 工時</td></tr>'+
+    '<tr><td>損失成本 Cost_lost</td><td>'+f2(costLost)+' 元</td></tr>'+
+    '</table>'+summary;
+
+  var p='';
+  p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+  p+='  生產力損失分析計算過程（Measured Mile Method）\n';
+  p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+  p+='【輸入】\n';
+  p+='  未受干擾期間：Q1 = '+q1+' '+unit+'，MH1 = '+mh1+' 工時\n';
+  p+='  受干擾期間：Q2 = '+q2+' '+unit+'，MH2 = '+mh2+' 工時\n';
+  p+='  平均工資率：Rate = '+rate+' 元/工時\n\n';
+  p+='【一】基準生產力（未受干擾期間）\n';
+  p+='  Prod_baseline = Q1 / MH1\n';
+  p+='                 = '+q1+' / '+mh1+'\n';
+  p+='                 = '+f3(prodBaseline)+' '+unit+'/工時\n\n';
+  p+='【二】受干擾期間實際生產力\n';
+  p+='  Prod_impacted = Q2 / MH2\n';
+  p+='                 = '+q2+' / '+mh2+'\n';
+  p+='                 = '+f3(prodImpacted)+' '+unit+'/工時\n\n';
+  p+='【三】生產力損失率\n';
+  p+='  Loss_pct = (Prod_baseline - Prod_impacted) / Prod_baseline × 100%\n';
+  p+='           = ('+f3(prodBaseline)+' - '+f3(prodImpacted)+') / '+f3(prodBaseline)+' × 100%\n';
+  p+='           = '+f2(lossPct)+'%\n\n';
+  p+='【四】受干擾期間於基準生產力下之理論工時\n';
+  p+='  MH_theoretical = Q2 / Prod_baseline\n';
+  p+='                 = '+q2+' / '+f3(prodBaseline)+'\n';
+  p+='                 = '+f2(mhTheoretical)+' 工時\n\n';
+  p+='【五】損失工時\n';
+  p+='  MH_lost = MH2 - MH_theoretical\n';
+  p+='          = '+mh2+' - '+f2(mhTheoretical)+'\n';
+  p+='          = '+f2(mhLost)+' 工時\n\n';
+  p+='【六】損失成本\n';
+  p+='  Cost_lost = MH_lost × Rate\n';
+  p+='            = '+f2(mhLost)+' × '+rate+'\n';
+  p+='            = '+f2(costLost)+' 元\n\n';
+  p+='【七】適用性說明\n';
+  p+='  Measured Mile 法之適用前提為兩期間工作性質、範圍與條件具可比較性，\n';
+  p+='  選取基準期間應具代表性且不受索賠事由影響。\n';
+  if(noLoss){
+    p+='  本案 Loss_pct < 0，表示受干擾期間生產力反而較高，無法據以主張生產力損失索賠。\n';
+  }else{
+    p+='  本案 Loss_pct > 0，表示存在可量化之生產力下滑，惟仍應結合因果關係、責任歸屬與佐證文件綜合判讀。\n';
+  }
+  p+='\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+  p+='  依據：AACE International Recommended Practice No. 25R-03\n';
+  p+='  說明：本工具僅為索賠量化輔助，正式求償仍須搭配工地日報、進度紀錄、變更指示及成本憑證等證據。\n';
+  p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+
+  procText.textContent=p;
+  proc.style.display='';
+  if(window.innerWidth<768){var b=document.getElementById('mobTab-mml-r');if(b)switchMobTab('mml-r',b);}
+}
+
+calcMML();
+</script>
+<script>
+window.jrhDocMeta={
+  "doc":"生產力損失分析計算書",
+  "codes":[
+    "AACE International Recommended Practice No. 25R-03, Estimating Lost Labor Productivity in Construction Claims",
+    "Measured Mile Method（工程索賠生產力損失分析常用方法）"
+  ],
+  "notes":[
+    "Measured Mile 法之前提在於未受干擾期間與受干擾期間應具相當之工作內容、施工方法、資源配置與現場條件，否則比較基礎不足。",
+    "基準期間應具代表性，且不得受本次索賠事由、異常天候、重大設計變更、資源短缺或其他扭曲因素影響。",
+    "本工具輸出之損失工時與成本僅屬量化結果，是否得請求補償仍須結合契約條款、責任歸屬、通知義務及因果關係證明綜合判定。",
+    "如受干擾期間生產力高於基準期間，則不構成 Measured Mile 意義下之生產力損失，本方法不宜作為求償依據。",
+    "正式索賠文件建議併附施工日報、產量統計、工時報表、進度更新、來往函文及成本憑證，以提升分析可信度與說服力。"
+  ]
+};
+</script>
+</body>
+</html>
